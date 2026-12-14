@@ -9,6 +9,8 @@ export default function HeroSpotlight({ items = [], onExplore, onToggleWatchlist
   const primaryGenre = item.genres?.includes('Sci-Fi') ? 'Sci-Fi' : item.genres?.[0];
   const move = offset => setIndex(current => (current + offset + items.length) % items.length);
   return <section className="feature-spotlight flx-hero-section" aria-label="Featured Cinema Spotlight">
+    <span className="chaos-sticker chaos-sticker--hero-popcorn" aria-hidden="true">🍿</span>
+    <span className="chaos-sticker chaos-sticker--hero-star" aria-hidden="true">⭐</span>
     <div className="feature-copy">
       <p className="eyebrow spotlight-kicker">The CinePulse spotlight</p>
       <h2 className="feature-title">{item.title}</h2>

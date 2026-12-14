@@ -15,6 +15,7 @@ import VegaProvidersModal from './components/VegaProvidersModal';
 import { api } from './services/api';
 import './App.css';
 import './design-system.css';
+import './chaos.css';
 import { useNavigation } from './hooks/useNavigation';
 import { frequentlyAskedQuestions } from './siteContent';
 
@@ -154,6 +155,14 @@ export default function App() {
         onOpenVega={() => setIsVegaModalOpen(true)}
       />
 
+      {/* Decorative chaos ticker (visual only) */}
+      <div className="chaos-marquee" aria-hidden="true">
+        <div className="chaos-marquee__track">
+          <span>Now showing ★ <span className="chaos-marquee__alt">No spoilers</span> ★ Popcorn energy ★ Binge responsibly ★ <span className="chaos-marquee__alt">Main character behaviour</span> ★ Certified fresh ★ Plot twist incoming ★</span>
+          <span aria-hidden="true">Now showing ★ <span className="chaos-marquee__alt">No spoilers</span> ★ Popcorn energy ★ Binge responsibly ★ <span className="chaos-marquee__alt">Main character behaviour</span> ★ Certified fresh ★ Plot twist incoming ★</span>
+        </div>
+      </div>
+
       <main id="main-content" tabIndex={-1} className="main-content-area">
         <h1 className="visually-hidden">CinePulse Movie and Series Discovery</h1>
 
@@ -168,6 +177,7 @@ export default function App() {
 
             <div className="catalog-area">
               <div className="catalog-section">
+                <span className="chaos-sticker chaos-sticker--catalog" aria-hidden="true">📼</span>
                 <div className="catalog-heading">
                   <div><h2>Browse the Collection</h2><p>{getFilteredRecommended().length} titles in {currentCountry}. Select any title to explore available streams.</p></div>
                   <div className="catalog-types" aria-label="Collection filters">
@@ -201,6 +211,7 @@ export default function App() {
               )}
 
               <section className="faq-section" id="faq" aria-labelledby="faq-heading">
+                <span className="chaos-sticker chaos-sticker--faq" aria-hidden="true">🔥</span>
                 <div className="section-header">
                   <div className="section-title-col">
                     <h2 id="faq-heading" className="section-title">Frequently Asked Questions</h2>
