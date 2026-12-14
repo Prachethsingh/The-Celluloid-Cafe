@@ -1,4 +1,8 @@
-﻿# CinePulse platform
+# CinePulse platform
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-celluloid--cafe.vercel.app-magenta?style=for-the-badge&logo=vercel)](https://celluloid-cafe.vercel.app)
+
+**Live demo:** https://celluloid-cafe.vercel.app — Gen Z chaos maximalism UI, 88-title seeded catalog, watchlist, and 8 playable public-domain open films (Internet Archive). Frontend-only demo mode (`VITE_DEMO_MODE=true`, Vercel root `apps/web`, auto-deploys from `main`); sample data runs in the browser.
 
 React/Vite webapp, Hono API, and the existing vendored Vega repositories share one build and test pipeline. Scope covers the webapp, API, all Vega provider modules, and the Vega app sandbox runtime. Android/iOS binaries and the legacy Python backend are outside this pipeline.
 
