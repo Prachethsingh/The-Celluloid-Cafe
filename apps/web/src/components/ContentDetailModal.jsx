@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Play, Plus, Check, Star, Clock, Globe, ShieldCheck, Film } from 'lucide-react';
+import { X, Play, Plus, Check, Star, Clock, Globe, ShieldCheck, Film, Tv } from 'lucide-react';
 import { PLATFORMS, COUNTRIES } from '../data/referenceData';
 import { api } from '../services/api';
 import { useDialog } from '../hooks/useDialog';
@@ -176,35 +176,84 @@ export default function ContentDetailModal({
               </div>
             </div>
 
-            {/* Action Buttons */}
-            <div className="detail-actions-row">
-              <button
-                className="btn-primary"
-                disabled={(isSeries && !seasons.length) || (DEMO_MODE && !isSeries && !item.open_film)}
-                onClick={() => isSeries ? chooseEpisode() : onPlay(playbackItem)}
-              >
-                <Play size={18} fill="#ffffff" />
-                <span>{isSeries ? 'Choose an episode' : item.open_film ? 'Watch open film' : DEMO_MODE ? 'Source unavailable in demo' : 'Find playback source'}</span>
-              </button>
+            {/* Action Buttons — every title gets a working primary action.
+                Demo: open films play in-app; everything else leads with the
+                trailer (YouTube search — no trailer IDs in the catalog data,
+                so none are fabricated) plus a where-to-watch link. */}
+            {(() => {
+              const trailerSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${item.title} ${item.year || ''} official trailer`)}`;
+              const whereToWatchUrl = `https://www.justwatch.com/in/search?q=${encodeURIComponent(item.title)}`;
+              const demoTrailerPrimary = DEMO_MODE && !item.open_film && !(isSeries && seasons.length > 0);
+              return (
+                <>
+                  <div className="detail-actions-row">
+                    {demoTrailerPrimary ? (
+                      <a
+                        className="btn-primary btn-sticker-link"
+                        href={trailerSearchUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Play size={18} fill="#000000" />
+                        <span>▶ Watch trailer</span>
+                      </a>
+                    ) : (
+                      <button
+                        className="btn-primary"
+                        disabled={isSeries && !seasons.length}
+                        onClick={() => isSeries ? chooseEpisode() : onPlay(playbackItem)}
+                      >
+                        <Play size={18} fill="#ffffff" />
+                        <span>{isSeries ? 'Choose an episode' : item.open_film ? 'Watch open film' : 'Find playback source'}</span>
+                      </button>
+                    )}
 
-              <button
-                className={`btn-secondary ${isWatchlisted ? 'in-watchlist' : ''}`}
-                onClick={() => onToggleWatchlist(item.id)}
-              >
-                {isWatchlisted ? <Check size={18} className="text-emerald" /> : <Plus size={18} />}
-                <span>{isWatchlisted ? 'Saved in Watchlist' : 'Add to Watchlist'}</span>
-              </button>
+                    {!demoTrailerPrimary && (
+                      <a
+                        className="btn-secondary btn-sticker-link"
+                        href={trailerSearchUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Film size={18} />
+                        <span>▶ Watch trailer</span>
+                      </a>
+                    )}
 
-              {titleArtworkUrl(item.trailer_url) && (
-                <button
-                  className="btn-secondary"
-                  onClick={() => setShowTrailerModal(true)}
-                >
-                  <Film size={18} />
-                  <span>Trailer</span>
-                </button>
-              )}
-            </div>
+                    <a
+                      className="btn-secondary btn-sticker-link btn-where-watch"
+                      href={whereToWatchUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Tv size={18} />
+                      <span>Where to watch</span>
+                    </a>
+
+                    <button
+                      className={`btn-secondary ${isWatchlisted ? 'in-watchlist' : ''}`}
+                      onClick={() => onToggleWatchlist(item.id)}
+                    >
+                      {isWatchlisted ? <Check size={18} className="text-emerald" /> : <Plus size={18} />}
+                      <span>{isWatchlisted ? 'Saved in Watchlist' : 'Add to Watchlist'}</span>
+                    </button>
+
+                    {titleArtworkUrl(item.trailer_url) && (
+                      <button
+                        className="btn-secondary"
+                        onClick={() => setShowTrailerModal(true)}
+                      >
+                        <Film size={18} />
+                        <span>Trailer</span>
+                      </button>
+                    )}
+                  </div>
+                  {DEMO_MODE && !item.open_film && (
+                    <p className="demo-action-note">★ Full film not in demo — trailer + where-to-watch above, open films play free ★</p>
+                  )}
+                </>
+              );
+            })()}
 
             {/* Synopsis */}
             <div className="detail-section">
@@ -273,7 +322,7 @@ export default function ContentDetailModal({
                   <p className="no-avail-msg">{item.open_film
                     ? 'Open film: streams free from Internet Archive (public domain). Hit Watch open film.'
                     : DEMO_MODE
-                      ? 'Demo catalog snapshot — no verified service availability, and playback is open-film only.'
+                      ? 'Demo catalog snapshot — no verified service availability here. Use Where to watch above, or pick an OPEN FILM title to play free.'
                       : 'No verified service availability for this region.'}</p>
                 )}
               </div>
@@ -311,7 +360,7 @@ export default function ContentDetailModal({
 
             {/* Seasons & Episodes for TV Series */}
             {isSeries && !seasons.length && <div role="status" className="detail-section">
-              <p>No episodes have been supplied for this series.</p>
+              <p>{DEMO_MODE ? 'Episodes don\'t stream in the demo — watch the trailer or check where to watch above. Open films play free ★' : 'No episodes have been supplied for this series.'}</p>
               {onOpenSources && !DEMO_MODE && <button className="btn-secondary" onClick={onOpenSources}>Browse sources</button>}
             </div>}
             {isSeries && seasons.length > 0 && (

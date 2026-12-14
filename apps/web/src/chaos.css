@@ -435,3 +435,25 @@ label { color: var(--black); font-weight: 900; }
   border: 2px solid var(--black); box-shadow: 3px 3px 0 var(--black);
   font-family: var(--chaos-display); text-transform: uppercase; transform: rotate(-2deg);
 }
+
+/* ---------- Trailer / where-to-watch sticker links (demo actions) ---------- */
+.detail-actions-row { flex-wrap: wrap; }
+.btn-sticker-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  text-decoration: none; cursor: pointer; transform: rotate(-1deg);
+}
+.btn-sticker-link.btn-where-watch { background: var(--teal); transform: rotate(1.2deg); }
+.btn-sticker-link:hover {
+  background: var(--blue); color: #fff; border-color: var(--black);
+  animation: chaos-jitter 150ms steps(2) infinite;
+}
+.demo-action-note {
+  display: inline-block; margin: 12px 0 0;
+  background: var(--yellow); color: var(--black);
+  border: 3px solid var(--black); box-shadow: 4px 4px 0 var(--magenta);
+  font-family: var(--chaos-display); font-size: .72rem; text-transform: uppercase;
+  padding: 7px 12px; transform: rotate(-.6deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-sticker-link:hover { animation: none; }
+}

@@ -1,7 +1,8 @@
 // Public-domain / open films playable in the demo, streamed directly from
-// Internet Archive. Every URL was HEAD-verified (200, video/mp4) on
-// 2026-12-14 before inclusion. These are the ONLY playable titles in demo
-// mode; everything else keeps the honest "source unavailable" state.
+// Internet Archive. Every URL was HEAD-verified (200, video/mp4) before
+// inclusion (first 8 on 2026-12-14, next 8 on 2026-12-15). These are the
+// ONLY full-film playable titles in demo mode; every other title gets a
+// trailer link and a where-to-watch link instead of a dead button.
 const ia = (identifier, file) =>
   `https://archive.org/download/${identifier}/${file.split('/').map(encodeURIComponent).join('/')}`;
 const thumb = identifier => `https://archive.org/services/img/${identifier}`;
@@ -73,5 +74,53 @@ export const OPEN_FILMS = [
     genres: ['Horror', 'Mystery'], runtime: '1h 18m',
     description: 'After surviving a car crash, a church organist is haunted by a pale figure and drawn to an abandoned carnival pavilion. Eerie, dreamlike low-budget horror.',
     identifier: 'carnival_of_souls', file: 'carnival_of_souls_512kb.mp4',
+  }),
+  openFilm({
+    id: 'open-doa', title: 'D.O.A.', year: 1950, rating: 7.5,
+    genres: ['Crime', 'Film Noir', 'Mystery'], runtime: '1h 23m',
+    description: 'A man poisoned with a slow-acting toxin races to find his own murderer before it kills him. The definitive noir countdown thriller.',
+    identifier: 'turner_video_143', file: '143.mp4',
+  }),
+  openFilm({
+    id: 'open-beat-the-devil', title: 'Beat the Devil', year: 1953, rating: 7.0,
+    genres: ['Comedy', 'Crime', 'Adventure'], runtime: '1h 29m',
+    description: 'Humphrey Bogart and a boatload of cheerful crooks chase uranium-rich land in Africa. John Huston and Truman Capote\'s sly, ahead-of-its-time caper.',
+    identifier: 'beat-the-devil-1953_202406', file: 'Beat The Devil 1953.mp4',
+  }),
+  openFilm({
+    id: 'open-the-hitch-hiker', title: 'The Hitch-Hiker', year: 1953, rating: 7.1,
+    genres: ['Crime', 'Film Noir', 'Thriller'], runtime: '1h 11m',
+    description: 'Two friends pick up a hitchhiker who turns out to be a murderer, and he keeps them alive only as long as they drive. Ida Lupino\'s taut, sun-baked noir.',
+    identifier: 'Hitch_Hiker', file: 'Hitch-Hiker.mp4',
+  }),
+  openFilm({
+    id: 'open-house-on-haunted-hill', title: 'House on Haunted Hill', year: 1959, rating: 6.8,
+    genres: ['Horror', 'Mystery'], runtime: '1h 15m',
+    description: 'Vincent Price offers five strangers $10,000 each to survive a night in a haunted mansion. William Castle\'s beloved gimmick-horror classic.',
+    identifier: 'house-on-haunted-hill', file: 'HouseOnHauntedHill.mp4',
+  }),
+  openFilm({
+    id: 'open-little-shop-of-horrors', title: 'The Little Shop of Horrors', year: 1960, rating: 6.4,
+    genres: ['Comedy', 'Horror'], runtime: '1h 12m',
+    description: 'A meek florist\'s assistant grows a plant that feeds on human blood. Roger Corman shot this cult comedy in two days — it shows, gloriously.',
+    identifier: 'The.Little.Shop.of.Horrors.60', file: 'The.Little.Shop.of.Horrors.60.mp4',
+  }),
+  openFilm({
+    id: 'open-suddenly', title: 'Suddenly', year: 1954, rating: 6.8,
+    genres: ['Crime', 'Film Noir', 'Thriller'], runtime: '1h 15m',
+    description: 'Frank Sinatra as a hired assassin holding a family hostage while waiting to shoot the President. A tense, lean small-town thriller.',
+    identifier: 'suddenly', file: 'suddenly.mp4',
+  }),
+  openFilm({
+    id: 'open-kansas-city-confidential', title: 'Kansas City Confidential', year: 1952, rating: 7.3,
+    genres: ['Crime', 'Film Noir'], runtime: '1h 39m',
+    description: 'Framed for an armored-car heist he didn\'t commit, an ex-con infiltrates the gang to clear his name. Masked robbers, double-crosses, pure noir.',
+    identifier: 'kansascityconfidencial', file: 'kansascityconfidencial.mp4',
+  }),
+  openFilm({
+    id: 'open-scarlet-street', title: 'Scarlet Street', year: 1945, rating: 7.7,
+    genres: ['Crime', 'Drama', 'Film Noir'], runtime: '1h 43m',
+    description: 'Edward G. Robinson is a mild cashier and Sunday painter ensnared by a femme fatale and her boyfriend. Fritz Lang\'s darkest American noir.',
+    identifier: 'scarlet-street-1945', file: 'Scarlet Street (1945).mp4',
   }),
 ];
