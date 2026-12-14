@@ -128,6 +128,16 @@ export default defineConfig(({ mode }) => {
         '/media': { target: process.env.API_PROXY_TARGET || 'http://127.0.0.1:8000', changeOrigin: true },
       },
     },
+    // vite preview does not inherit server.proxy; without this the built
+    // app cannot reach the API when served via `npm run preview`.
+    preview: {
+      host: '0.0.0.0',
+      port: 4173,
+      proxy: {
+        '/api': { target: process.env.API_PROXY_TARGET || 'http://127.0.0.1:8000', changeOrigin: true },
+        '/media': { target: process.env.API_PROXY_TARGET || 'http://127.0.0.1:8000', changeOrigin: true },
+      },
+    },
   };
 });
 

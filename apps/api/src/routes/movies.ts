@@ -8,14 +8,17 @@ export const moviesRouter = new Hono();
 // GET /api/v1/movies/trending
 moviesRouter.get('/trending', (c) => {
   const limit = Number(c.req.query('limit')) || 10;
-  const trending = movies().filter(m => m.is_trending).slice(0, limit);
+  const flagged = movies().filter(m => m.is_trending);
+  // Catalog sync does not set is_trending; fall back to highest rated so
+  // the trending row is not permanently empty.
+  const trending = (flagged.length ? flagged : [...movies()].sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0))).slice(0, limit);
   return c.json(trending);
 });
 
 // GET /api/v1/movies/popular
 moviesRouter.get('/popular', (c) => {
   const limit = Number(c.req.query('limit')) || 10;
-  const sorted = movies().sort((a, b) => b.popularity - a.popularity).slice(0, limit);
+  const sorted = [...movies()].sort((a, b) => (Number(b.popularity) || Number(b.rating) || 0) - (Number(a.popularity) || Number(a.rating) || 0)).slice(0, limit);
   return c.json(sorted);
 });
 

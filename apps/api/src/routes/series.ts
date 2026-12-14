@@ -8,7 +8,10 @@ export const seriesRouter = new Hono();
 // GET /api/v1/series/trending
 seriesRouter.get('/trending', (c) => {
   const limit = Number(c.req.query('limit')) || 10;
-  const trending = seriesItems().filter(s => s.is_trending).slice(0, limit);
+  const flagged = seriesItems().filter(s => s.is_trending);
+  // Catalog sync does not set is_trending; fall back to highest rated so
+  // the trending row is not permanently empty.
+  const trending = (flagged.length ? flagged : [...seriesItems()].sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0))).slice(0, limit);
   return c.json(trending);
 });
 
@@ -29,5 +32,5 @@ seriesRouter.get('/:id/seasons', (c) => {
   if (!series) {
     return c.json({ detail: 'Series not found' }, 404);
   }
-  return c.json(series.seasons);
+  return c.json(series.seasons || []);
 });

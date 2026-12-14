@@ -90,8 +90,16 @@ async function main() {
       return npm(['run', 'test:e2e']);
     case 'dev': {
       await run(process.execPath, [path.join(__dirname, 'build-catalog.cjs')]);
-      await run(process.execPath, [path.join(__dirname, 'build-providers.cjs')]);
-      await run(process.execPath, [path.join(__dirname, 'build-vega-runtime.cjs')]);
+      // Provider/runtime bundles are optional for the catalog app: a missing
+      // root install (esbuild) or provider build failure must not stop the
+      // API and web services from starting.
+      for (const script of ['build-providers.cjs', 'build-vega-runtime.cjs']) {
+        try {
+          await run(process.execPath, [path.join(__dirname, script)]);
+        } catch {
+          console.warn(`Warning: ${script} failed; continuing without provider bundles. Run npm run install:deps to install root dependencies.`);
+        }
+      }
       await run(process.execPath, [path.join(__dirname, 'build-player.cjs')]);
       await npm(['run', 'build'], 'apps/api');
       const services = ['api', 'web'].map(service => spawn(process.execPath, [path.join(__dirname, 'service.cjs'), service], { cwd: root, stdio: 'inherit', env: process.env }));
