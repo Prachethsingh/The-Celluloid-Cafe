@@ -77,7 +77,7 @@ export default function ProviderBrowser({ providers, disabledProviders, onPlay }
     });
   };
   const busy = status === 'loading';
-  return <section className="provider-browser" aria-label="Browse provider titles">
+  return <section className="source-browser" aria-label="Browse provider titles">
     <p>Select a provider, browse its catalog or search, then choose a title and playback link. Results come directly from that provider.</p>
     <label>Browse provider<select aria-label="Browse provider" value={provider} onChange={event => chooseProvider(event.target.value)}>
       {providers.map(item => <option key={item.value} value={item.value}>{item.name}{item.built === false ? ' (not built)' : ''}</option>)}
@@ -85,14 +85,14 @@ export default function ProviderBrowser({ providers, disabledProviders, onPlay }
     {disabled && <p role="status">This provider is disabled. Enable it in All Providers to browse.</p>}
     {!supports('catalog') && <p>This provider resolves streams only. It is used for compatible catalog titles with a confirmed identity.</p>}
     {providers.find(item => item.value === provider)?.disabled && <p>Upstream marks this provider disabled; its service may be unavailable.</p>}
-    <div className="provider-browser-actions">
+    <div className="source-browser-actions">
       <button className="btn btn-outline" disabled={busy || disabled || !supports('catalog')} onClick={loadCatalog}>Load categories</button>
       <label>Category<select aria-label="Provider category" value={filter} onChange={event => setFilter(event.target.value)} disabled={busy || !categories.length}>
         {categories.map((category, index) => <option key={`${index}:${category.filter}`} value={category.filter}>{category.title}</option>)}
       </select></label>
       <button className="btn btn-outline" disabled={busy || disabled || !categories.length} onClick={() => loadPosts('posts')}>Browse titles</button>
     </div>
-    <form onSubmit={event => { event.preventDefault(); if (query.trim() && !busy && !disabled) loadPosts('search'); }} className="provider-browser-actions">
+    <form onSubmit={event => { event.preventDefault(); if (query.trim() && !busy && !disabled) loadPosts('search'); }} className="source-browser-actions">
       <label>Search this provider<input aria-label="Search this provider" value={query} onChange={event => setQuery(event.target.value)} maxLength={200} /></label>
       <button className="btn btn-primary" disabled={busy || disabled || !query.trim() || !supports('posts')}>Search titles</button>
     </form>
@@ -100,8 +100,8 @@ export default function ProviderBrowser({ providers, disabledProviders, onPlay }
     {error && <Feedback tone="error">{error} Browser access, provider availability, or native verification may prevent this operation.</Feedback>}
     {!busy && !error && !queried && !!categories.length && <Feedback>Categories are ready. Choose one and select Browse titles.</Feedback>}
     {status === 'ready' && queried && !posts.length && !selection && <EmptyState title="No titles returned" description="Choose a different category or try another search." />}
-    {!selection && <ul className="provider-posts">{posts.map(post => <li key={post.link}><button className="btn btn-outline" disabled={busy} onClick={() => openPost(post)}>{post.title}</button></li>)}</ul>}
-    {!!posts.length && !selection && <div className="provider-browser-actions">
+    {!selection && <ul className="source-posts">{posts.map(post => <li key={post.link}><button className="btn btn-outline" disabled={busy} onClick={() => openPost(post)}>{post.title}</button></li>)}</ul>}
+    {!!posts.length && !selection && <div className="source-browser-actions">
       <button className="btn btn-outline" disabled={busy || page <= 1} onClick={() => loadPosts(mode, page - 1)}>Previous page</button>
       <span>Page {page}</span><button className="btn btn-outline" disabled={busy} onClick={() => loadPosts(mode, page + 1)}>Next page</button>
     </div>}

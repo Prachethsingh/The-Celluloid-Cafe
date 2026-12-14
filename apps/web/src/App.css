@@ -3530,9 +3530,9 @@
 }
 
 /* ==========================================================================
-   ZENDA-CROSS VEGA PROVIDERS & EMBED STREAMING ENGINE
+   SOURCE BROWSER & EMBED STREAMING
    ========================================================================== */
-.vega-embed-frame {
+.source-embed-frame {
   width: 100%;
   height: 100%;
   border: none;
@@ -3580,7 +3580,7 @@
   border: 1px solid rgba(139, 92, 246, 0.35);
 }
 
-.vega-nav-btn:hover {
+.source-nav-btn:hover {
   background: rgba(139, 92, 246, 0.25) !important;
   box-shadow: 0 0 15px rgba(139, 92, 246, 0.4) !important;
 }

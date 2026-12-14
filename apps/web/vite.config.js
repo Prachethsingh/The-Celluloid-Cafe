@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
+import { fileURLToPath } from 'node:url'
 import { frequentlyAskedQuestions, siteDescription } from './src/siteContent.js'
 
 // https://vite.dev/config/
@@ -117,8 +118,25 @@ export default defineConfig(({ mode }) => {
       ];
     },
   };
+  // Demo build (VITE_DEMO_MODE=true): swap backend/provider modules for
+  // in-browser demo implementations so the shipped bundle contains no
+  // provider/scraper code at all. Real-backend build is untouched.
+  const demoMode = environment.VITE_DEMO_MODE === 'true';
+  const demoFile = name => fileURLToPath(new URL(`./src/demo/${name}`, import.meta.url));
+  const demoAliases = {
+    name: 'demo-module-aliases',
+    enforce: 'pre',
+    resolveId(source) {
+      if (!demoMode) return null;
+      if (/(^|\/)services\/api$/.test(source)) return demoFile('demoApi.js');
+      if (/(^|\/)services\/playbackResolver$/.test(source)) return demoFile('demoPlayback.js');
+      if (/(^|\/)components\/VegaProvidersModal$/.test(source)) return demoFile('stubs.jsx');
+      if (/(^|\/)components\/AdminDashboardView$/.test(source)) return demoFile('adminStub.jsx');
+      return null;
+    },
+  };
   return {
-    plugins: [react(), metadata],
+    plugins: [demoAliases, react(), metadata],
     server: {
       host: '0.0.0.0',
       port: 5173,

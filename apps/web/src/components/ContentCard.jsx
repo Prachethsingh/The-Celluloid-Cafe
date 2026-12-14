@@ -51,6 +51,11 @@ export default function ContentCard({
           {item.rating && <span className="badge badge-amber rating-pill">
             <Star size={11} fill="#fbbf24" /> {item.rating}
           </span>}
+          {item.open_film && (
+            <span className="badge open-film-badge" title="Public-domain film, plays in full">
+              ▶ Open film
+            </span>
+          )}
           {item.availability_verified && (
             <span className="badge badge-emerald" title="Verified availability metadata">
               <CheckCircle2 size={11} /> Listed

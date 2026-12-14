@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Heart, History, Trash2, Play, Film, Tv, CheckCircle2, BarChart3, Download, Upload, HardDrive, FolderSync, AlertCircle } from 'lucide-react';
 import { api } from '../services/api';
+import { DEMO_MODE } from '../demo/demoMode';
 import ContentCard from './ContentCard';
 import Artwork from './Artwork';
 import { PageHeading } from './ui';
@@ -18,7 +19,7 @@ export default function LibraryView({
   catalogItems = []
 }) {
   const [activeSubTab, setActiveSubTab] = useState('watchlist'); // 'watchlist' | 'history' | 'stats' | 'backup'
-  const [vegaCategory, setVegaCategory] = useState('all'); // 'all' | 'watching' | 'plantowatch' | 'completed' | 'onhold' | 'dropped'
+  const [libraryCategory, setLibraryCategory] = useState('all'); // 'all' | 'watching' | 'plantowatch' | 'completed' | 'onhold' | 'dropped'
   const [filterType, setFilterType] = useState('all');
 
   // Backup & Storage states
@@ -33,16 +34,16 @@ export default function LibraryView({
   const progressFor = item => continueWatching.find(progress => (progress.content_id || progress.id) === item.id);
   const complete = progress => progress && (progress.percentage >= 90 || (progress.duration_seconds > 0 && progress.progress_seconds >= progress.duration_seconds * .9));
 
-  // Partition watchlisted items into Vega App 6 categories
+  // Partition watchlisted items into 6 library categories
   const categoryFilteredItems = watchlistedItems.filter(item => {
-    if (vegaCategory === 'all') return true;
-    if (vegaCategory === 'watching') {
+    if (libraryCategory === 'all') return true;
+    if (libraryCategory === 'watching') {
       return progressFor(item) && !complete(progressFor(item));
     }
-    if (vegaCategory === 'completed') {
+    if (libraryCategory === 'completed') {
       return complete(progressFor(item));
     }
-    if (vegaCategory === 'plantowatch') {
+    if (libraryCategory === 'plantowatch') {
       return !progressFor(item);
     }
     return true;
@@ -53,27 +54,27 @@ export default function LibraryView({
     return item.type === filterType;
   });
 
-  // Calculate Vega Statistics
+  // Calculate library statistics
   const totalWatchedSeconds = continueWatching.reduce((acc, cw) => acc + (cw.progress_seconds || 0), 0);
   const totalWatchedHours = (totalWatchedSeconds / 3600).toFixed(1);
   const completedCount = continueWatching.filter(complete).length;
 
   const handleExportBackup = async () => {
     try {
-      const backup = await api.exportVegaBackup({
+      const backup = await api.exportLibraryBackup({
         watchlist,
         continueWatching,
-        downloads: [], providerOrder: JSON.parse(localStorage.getItem('mp_vega_provider_order') || '[]'), settings: {}
+        downloads: [], providerOrder: JSON.parse(localStorage.getItem('mp_source_order') || '[]'), settings: {}
       });
       if (backup) {
         const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `vega_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `library_backup_${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        setBackupSuccess('Vega backup exported and saved to your device!');
+        setBackupSuccess('Library backup exported and saved to your device!');
         setTimeout(() => setBackupSuccess(null), 3500);
       }
     } catch {
@@ -85,22 +86,22 @@ export default function LibraryView({
   const handleImportBackup = async () => {
     try {
       if (!restoreConfirmed) throw new Error('Confirm that this replaces the local library first.');
-      if (api.user) throw new Error('Sign out before restoring a local library. This restore does not overwrite an account library.');
+      if (api.user && !DEMO_MODE) throw new Error('Sign out before restoring a local library. This restore does not overwrite an account library.');
       if (!importJsonText.trim()) return;
       const parsed = JSON.parse(importJsonText);
-      const res = await api.importVegaBackup(parsed);
+      const res = await api.importLibraryBackup(parsed);
       if (res.success) {
         if (!Array.isArray(res.data.watchlist) || res.data.watchlist.some(id => typeof id !== 'string') || !Array.isArray(res.data.continueWatching) || res.data.continueWatching.some(entry => !entry || typeof entry !== 'object' || typeof entry.content_id !== 'string')) throw new Error('The backup contains invalid library records.');
         localStorage.setItem('mp_watchlist', JSON.stringify(res.data.watchlist));
         localStorage.setItem('mp_continue_watching', JSON.stringify(res.data.continueWatching));
-        if (Array.isArray(res.data.providerOrder) && res.data.providerOrder.every(id => typeof id === 'string')) localStorage.setItem('mp_vega_provider_order', JSON.stringify(res.data.providerOrder));
+        if (Array.isArray(res.data.providerOrder) && res.data.providerOrder.every(id => typeof id === 'string')) localStorage.setItem('mp_source_order', JSON.stringify(res.data.providerOrder));
         onLibraryRestored?.();
         setBackupSuccess(`Backup restored successfully! ${res.restoredItems.watchlistCount} watchlists, ${res.restoredItems.historyCount} history items recovered.`);
         setImportJsonText('');
         setTimeout(() => setBackupSuccess(null), 4000);
       }
     } catch (err) {
-      setBackupError(err.message || 'Invalid Vega JSON format');
+      setBackupError(err.message || 'Invalid backup JSON format');
       setTimeout(() => setBackupError(null), 4000);
     }
   };
@@ -158,7 +159,7 @@ export default function LibraryView({
       {/* WATCHLIST TAB */}
       {activeSubTab === 'watchlist' && (
         <div className="watchlist-tab-content">
-          {/* Vega 6-tier Categories (matching packages/vega-app Library.tsx) */}
+          {/* Library categories */}
           <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '12px', marginBottom: '16px' }}>
             {[
               { id: 'all', label: 'All', count: watchlistedItems.length },
@@ -166,7 +167,7 @@ export default function LibraryView({
               { id: 'plantowatch', label: 'Plan to Watch', count: watchlistedItems.filter(item => !progressFor(item)).length },
               { id: 'completed', label: 'Completed', count: watchlistedItems.filter(item => complete(progressFor(item))).length }
             ].map(cat => (
-              <button key={cat.id} onClick={() => setVegaCategory(cat.id)} className={`type-chip ${vegaCategory === cat.id ? 'active' : ''}`} aria-pressed={vegaCategory === cat.id}>
+              <button key={cat.id} onClick={() => setLibraryCategory(cat.id)} className={`type-chip ${libraryCategory === cat.id ? 'active' : ''}`} aria-pressed={libraryCategory === cat.id}>
                 {cat.label} ({cat.count})
               </button>
             ))}
@@ -316,7 +317,7 @@ export default function LibraryView({
         </div>
       )}
 
-      {/* BACKUP & STORAGE TAB (matching packages/vega-app backup.ts and clearAppCache.ts) */}
+      {/* Backup & storage tab */}
       {activeSubTab === 'backup' && (
         <div className="backup-tab-content">
           {backupSuccess && (
@@ -335,13 +336,13 @@ export default function LibraryView({
             <div className="glass-panel" style={{ padding: '24px', borderRadius: '14px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#818cf8', marginBottom: '8px' }}>
                 <Download size={18} />
-                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>Export Vega Backup</h3>
+                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>Export Library Backup</h3>
               </div>
               <p style={{ color: '#94a3b8', fontSize: '13px', lineHeight: '1.5', marginBottom: '20px' }}>
-                Export saved title IDs, playback checkpoints, and provider order. Movie files and account credentials are excluded.
+                Export saved title IDs, playback checkpoints, and source order. Movie files and account credentials are excluded.
               </p>
               <button className="btn btn-primary" onClick={handleExportBackup} style={{ width: '100%' }}>
-                <Download size={16} /> Export Vega JSON Backup
+                <Download size={16} /> Export Library JSON Backup
               </button>
 
               <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', margin: '24px 0 16px' }} />
@@ -366,7 +367,7 @@ export default function LibraryView({
             <div className="glass-panel" style={{ padding: '24px', borderRadius: '14px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#34d399', marginBottom: '8px' }}>
                 <Upload size={18} />
-                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>Restore from Vega Backup</h3>
+                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>Restore from Library Backup</h3>
               </div>
               <p style={{ color: '#94a3b8', fontSize: '13px', lineHeight: '1.5', marginBottom: '14px' }}>
                 Paste a compatible backup, then confirm replacement of this device’s local library. Sign out before restoring; this does not replace an account library.
@@ -375,7 +376,7 @@ export default function LibraryView({
                 aria-label="Library backup JSON"
                 value={importJsonText}
                 onChange={e => setImportJsonText(e.target.value)}
-                placeholder='Paste Vega backup JSON here... {"version": 1, "data": {...}}'
+                placeholder='Paste library backup JSON here... {"version": 1, "data": {...}}'
                 style={{
                   width: '100%',
                   height: '140px',

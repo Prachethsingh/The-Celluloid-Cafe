@@ -197,6 +197,10 @@ class ApiService {
   }
 
   async getSystemStatus() { return this.request('/admin/system/status'); }
+  // Neutral names used by shared components (demo API implements the same).
+  async getEnrichedMetadata(type, id) { return this.getVegaMetadata(type, id); }
+  async exportLibraryBackup(userData) { return this.exportVegaBackup(userData); }
+  async importLibraryBackup(backupJson) { return this.importVegaBackup(backupJson); }
   async triggerSync() { return this.request('/admin/sync', { method: 'POST' }); }
 
   // --- ZENDA-CROSS VEGA PROVIDERS & CINEMETA INTEGRATION ---

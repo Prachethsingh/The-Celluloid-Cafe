@@ -83,7 +83,7 @@ body {
 
 /* Long-form copy stays readable: heavy sans, normal case, sane weight */
 p, .faq-answer, .feature-description, .detail-description-text, .ep-description,
-.page-description, .catalog-heading p, .site-information p, .provider-browser p {
+.page-description, .catalog-heading p, .site-information p, .source-browser p {
   font-family: "Helvetica Neue", Arial, sans-serif;
   font-weight: 700;
 }
@@ -91,7 +91,7 @@ p, .faq-answer, .feature-description, .detail-description-text, .ep-description,
 /* ---------- Headlines ---------- */
 h1, h2, h3, h4, h5, h6 { font-family: var(--chaos-display); color: var(--black); }
 .catalog-heading h2, .section-title, .page-heading h1, .panel-heading h2,
-.detail-title, .auth-title, .providers-header h2, .empty-state h3 {
+.detail-title, .auth-title, .sources-header h2, .empty-state h3 {
   text-transform: uppercase;
   transform: rotate(-2deg);
   transform-origin: left center;
@@ -329,7 +329,7 @@ select:focus-visible, textarea:focus-visible, video:focus-visible {
 .faq-question { font-family: var(--chaos-display); text-transform: uppercase; font-size: 1rem; }
 .faq-answer { margin-top: 10px; font-size: .95rem; }
 .modal-backdrop, .player-modal-backdrop, .trailer-modal-backdrop { background: rgba(255,0,255,.5); backdrop-filter: none; }
-.modal-container, .detail-modal-container, .modal-container.vega-modal, .auth-modal-content, .trailer-modal-content {
+.modal-container, .detail-modal-container, .modal-container.sources-modal, .auth-modal-content, .trailer-modal-content {
   background: #fff; border: 4px solid var(--black); border-radius: 0;
   box-shadow: 12px 12px 0 var(--black); color: var(--black);
 }
@@ -353,8 +353,8 @@ select:focus-visible, textarea:focus-visible, video:focus-visible {
 .data-table th, .data-table td { border-bottom: 3px solid var(--black); }
 .admin-metric dd { font-family: var(--chaos-display); text-shadow: 3px 3px 0 var(--magenta); }
 .status-label { color: var(--blue); font-family: var(--chaos-display); text-transform: uppercase; }
-.provider-registry li { border-bottom: 3px dashed var(--black); }
-.provider-result pre { background: var(--black); color: var(--lime); border: 3px solid var(--black); border-radius: 0; }
+.source-registry li { border-bottom: 3px dashed var(--black); }
+.source-result pre { background: var(--black); color: var(--lime); border: 3px solid var(--black); border-radius: 0; }
 .feedback-error { border-left: 10px solid var(--blue); }
 .feedback-success { border-left: 10px solid var(--lime); }
 .loading-state { color: var(--black); font-family: var(--chaos-display); text-transform: uppercase; }
@@ -405,4 +405,33 @@ label { color: var(--black); font-weight: 900; }
   .footer-introduction nav button:hover { animation: none !important; }
   .content-card:hover { transform: rotate(-1.4deg); }
   .content-card:nth-child(even):hover { transform: rotate(1.4deg); }
+}
+
+/* ---------- Modal readability (chaos panels are white: text must be ink) ---------- */
+.detail-modal-container, .modal-container, .auth-modal-content, .trailer-modal-content { color: var(--black); }
+.detail-description-text, .ep-description, .detail-original-title,
+.no-avail-msg, .avail-legal-disclaimer, .avail-legal-disclaimer span,
+.spec-val, .cast-role, .similar-rating, .modal-container p,
+.auth-modal-content p, .trailer-modal-content p {
+  color: var(--black);
+  font-weight: 700;
+}
+.detail-description-text { font-size: 1rem; line-height: 1.65; }
+.section-heading-sm, .avail-head-title h3 { color: var(--black); font-family: var(--chaos-display); text-transform: uppercase; }
+.avail-plat-name, .avail-status-text, .avail-tier-text { color: var(--black); font-weight: 900; }
+.detail-quick-specs { background: var(--yellow); border: 3px solid var(--black); box-shadow: 5px 5px 0 var(--black); }
+.avail-section { background: #fff; }
+
+/* ---------- Demo + open-film stickers ---------- */
+.demo-data-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--lime); color: var(--black);
+  border: 3px solid var(--black); box-shadow: 4px 4px 0 var(--black);
+  font-family: var(--chaos-display); font-size: .72rem; text-transform: uppercase;
+  padding: 6px 10px; transform: rotate(-2deg); white-space: nowrap;
+}
+.open-film-badge {
+  background: var(--lime) !important; color: var(--black) !important;
+  border: 2px solid var(--black); box-shadow: 3px 3px 0 var(--black);
+  font-family: var(--chaos-display); text-transform: uppercase; transform: rotate(-2deg);
 }

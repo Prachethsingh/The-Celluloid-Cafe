@@ -10,7 +10,8 @@ import SearchFilterView from './components/SearchFilterView';
 import LibraryView from './components/LibraryView';
 import AdminDashboardView from './components/AdminDashboardView';
 import AuthModal from './components/AuthModal';
-import VegaProvidersModal from './components/VegaProvidersModal';
+import SourcesModal from './components/VegaProvidersModal';
+import { DEMO_MODE } from './demo/demoMode';
 
 import { api } from './services/api';
 import './App.css';
@@ -30,7 +31,7 @@ export default function App() {
   const [selectedDetailItem, setSelectedDetailItem] = useState(null);
   const [activePlaybackItem, setActivePlaybackItem] = useState(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [isVegaModalOpen, setIsVegaModalOpen] = useState(false);
+  const [isSourcesModalOpen, setIsSourcesModalOpen] = useState(false);
   const [notice, setNotice] = useState(null);
 
   const interstellar = recommendedItems.find(item => item.title?.toLowerCase() === 'interstellar');
@@ -80,13 +81,15 @@ export default function App() {
       list = list.filter(item => item.type === 'series');
     } else if (contentFilter === 'anime' || contentFilter === 'anime-movies' || contentFilter === 'anime-series') {
       list = list.filter(item => item.genres?.includes('Animation') || item.language?.toLowerCase() === 'japanese');
+    } else if (contentFilter === 'open') {
+      list = list.filter(item => item.open_film);
     } else if (contentFilter === 'trending') {
       list = list.filter(item => item.is_trending || item.rating >= 8.0);
     }
 
     if (selectedPlatform && selectedPlatform !== 'all') {
-      if (selectedPlatform === 'vega') {
-        list = list.filter(item => item.provider === 'vega-cinemeta' || item.source?.includes('vega'));
+      if (selectedPlatform === 'open') {
+        list = list.filter(item => item.open_film);
       } else {
         list = list.filter(item => {
           const avail = item.availability && Object.keys(item.availability).length > 0 ? item.availability : {};
@@ -136,7 +139,7 @@ export default function App() {
   const openPlaybackProviders = () => {
     setActivePlaybackItem(null);
     setSelectedDetailItem(null);
-    setIsVegaModalOpen(true);
+    setIsSourcesModalOpen(true);
   };
 
   return (
@@ -152,7 +155,7 @@ export default function App() {
         watchlistCount={watchlist.length}
         onOpenAuth={() => setIsAuthModalOpen(true)}
         onOpenSearch={() => setActiveTab('search')}
-        onOpenVega={() => setIsVegaModalOpen(true)}
+        onOpenSources={() => setIsSourcesModalOpen(true)}
       />
 
       {/* Decorative chaos ticker (visual only) */}
@@ -179,9 +182,9 @@ export default function App() {
               <div className="catalog-section">
                 <span className="chaos-sticker chaos-sticker--catalog" aria-hidden="true">📼</span>
                 <div className="catalog-heading">
-                  <div><h2>Browse the Collection</h2><p>{getFilteredRecommended().length} titles in {currentCountry}. Select any title to explore available streams.</p></div>
+                  <div><h2>Browse the Collection</h2><p>{getFilteredRecommended().length} titles in {currentCountry}. {DEMO_MODE ? 'Live demo with sample catalog data — playback is open/public-domain films only, look for the OPEN FILM sticker.' : 'Select any title to explore available streams.'}</p></div>
                   <div className="catalog-types" aria-label="Collection filters">
-                    {[['all', 'All titles'], ['movies', 'Movies'], ['series', 'Series'], ['anime', 'Anime']].map(([key, label]) => <button key={key} className={`flx-cat-tab ${contentFilter === key ? 'active' : ''}`} aria-pressed={contentFilter === key} onClick={() => setContentFilter(key)}>{label}</button>)}
+                    {[['all', 'All titles'], ['movies', 'Movies'], ['series', 'Series'], ['anime', 'Anime'], ...(DEMO_MODE ? [['open', 'Open films']] : [])].map(([key, label]) => <button key={key} className={`flx-cat-tab ${contentFilter === key ? 'active' : ''}`} aria-pressed={contentFilter === key} onClick={() => setContentFilter(key)}>{label}</button>)}
                   </div>
                 </div>
                 {!getFilteredRecommended().length && <div className="workspace-panel"><h3>No titles match this filter</h3><p>Choose another streaming service or clear your filters.</p><button className="btn btn-outline" onClick={() => { setSelectedPlatform('all'); setContentFilter('all'); }}>Clear collection filters</button></div>}
@@ -291,12 +294,12 @@ export default function App() {
           </details>
           <details>
             <summary>Usage & playback</summary>
-            <p>You choose which streaming providers you want to access.</p>
-            <p>We recommend verifying source availability directly with each provider.</p>
+            <p>You choose which streaming services you want to access.</p>
+            <p>We recommend verifying source availability directly with each service.</p>
           </details>
           <details>
             <summary>Support</summary>
-            <p>If you encounter playback issues, test another available provider.</p>
+            <p>If you encounter playback issues, test another available source.</p>
             <p>Our team actively maintains ongoing platform updates.</p>
           </details>
           <details open>
@@ -321,7 +324,7 @@ export default function App() {
           onCountryChange={handleCountryChange}
           onClose={() => setSelectedDetailItem(null)}
           onPlay={handlePlayContent}
-          onOpenProviders={openPlaybackProviders}
+          onOpenSources={openPlaybackProviders}
           onToggleWatchlist={handleToggleWatchlist}
           isWatchlisted={isWatchlisted(selectedDetailItem.id)}
         />
@@ -333,7 +336,7 @@ export default function App() {
           content={activePlaybackItem}
           onPlayNext={setActivePlaybackItem}
           onClose={() => setActivePlaybackItem(null)}
-          onOpenProviders={openPlaybackProviders}
+          onOpenSources={openPlaybackProviders}
           onProgressUpdated={(updated) => setContinueWatching([...updated])}
         />
       )}
@@ -345,10 +348,10 @@ export default function App() {
         />
       )}
 
-      <VegaProvidersModal
-        isOpen={isVegaModalOpen}
-        onClose={() => setIsVegaModalOpen(false)}
-        onPlay={item => { setIsVegaModalOpen(false); handlePlayContent(item); }}
+      <SourcesModal
+        isOpen={isSourcesModalOpen}
+        onClose={() => setIsSourcesModalOpen(false)}
+        onPlay={item => { setIsSourcesModalOpen(false); handlePlayContent(item); }}
       />
 
       <BottomNav

@@ -6,7 +6,7 @@ import Artwork from './Artwork';
 import { titleArtworkUrl } from '../services/artwork';
 import { attachAdaptivePlayback, requiresAdaptiveEngine } from '../services/adaptivePlayback';
 
-export default function VideoPlayerModal({ content, onClose, onProgressUpdated, onOpenProviders, onPlayNext }) {
+export default function VideoPlayerModal({ content, onClose, onProgressUpdated, onOpenSources, onPlayNext }) {
   const [autoplay, setAutoplay] = useState(() => { try { return localStorage.getItem('mp_autoplay_next') !== 'false'; } catch { return true; } });
   const [nextStatus, setNextStatus] = useState('');
   const nextRequest = useRef(null);
@@ -32,7 +32,7 @@ export default function VideoPlayerModal({ content, onClose, onProgressUpdated, 
     const controller = new AbortController();
     const timeout = setTimeout(() => {
       controller.abort();
-      setResolution({ status: 'unavailable', sources: [], diagnostics: ['Finding sources timed out. Retry or browse another provider.'] });
+      setResolution({ status: 'unavailable', sources: [], diagnostics: ['Finding sources timed out. Retry or browse another source.'] });
     }, 45000);
     resolvePlayback(content, controller.signal).then(result => {
       if (!controller.signal.aborted) {
@@ -106,7 +106,7 @@ export default function VideoPlayerModal({ content, onClose, onProgressUpdated, 
     const controller = new AbortController(); nextRequest.current = controller;
     setNextStatus('Finding the next movie…');
     try {
-      const next = await getNextPlayable(content, controller.signal, item => setNextStatus(`Checking providers for ${item.title}…`));
+      const next = await getNextPlayable(content, controller.signal, item => setNextStatus(`Checking sources for ${item.title}…`));
       if (!controller.signal.aborted) {
         if (next) onPlayNext(next);
         else setNextStatus('No more movies with available sources in this collection.');
@@ -170,10 +170,10 @@ export default function VideoPlayerModal({ content, onClose, onProgressUpdated, 
         {resolution.status === 'loading' && <div role="status" style={{ margin: 'auto', padding: 24, textAlign: 'center' }}><RefreshCw className="spin-icon" size={26} /><p>Finding sources for {title}…</p></div>}
         {resolution.status === 'unavailable' && <div role="alert" style={{ margin: 'auto', padding: 28, maxWidth: 580, textAlign: 'center' }}>
           <h3>No playable source is available for this title.</h3>
-          <p>{resolution.diagnostics[0] || 'No matching media source was returned. Choose another provider or configure a source for this title.'}</p>
+          <p>{resolution.diagnostics[0] || 'No matching media source was returned. Choose another source or configure one for this title.'}</p>
           {resolution.diagnostics.length > 0 && <details><summary>Source details</summary><ul>{resolution.diagnostics.map((message, index) => <li key={index}>{message}</li>)}</ul></details>}
           <button className="btn-primary" onClick={retry}>Retry sources</button>
-          {onOpenProviders && <button className="btn-secondary" onClick={onOpenProviders}>Browse providers</button>}
+          {onOpenSources && <button className="btn-secondary" onClick={onOpenSources}>Browse sources</button>}
         </div>}
 
         {source && <video key={`${selected}:${source.url}:${attempt}`} ref={videoRef} className="main-html-video" src={requiresAdaptiveEngine(document.createElement('video'), source) ? undefined : source.url} poster={titleArtworkUrl(content.backdrop_url || content.poster_url) || undefined} controls playsInline tabIndex={0} preload="metadata" crossOrigin={source.subtitles?.length ? 'anonymous' : undefined} style={{ width: '100%', height: '100%', objectFit: 'contain', visibility: error ? 'hidden' : 'visible' }}
@@ -200,7 +200,7 @@ export default function VideoPlayerModal({ content, onClose, onProgressUpdated, 
         {nextStatus && <div role="status" className="player-error-panel"><p>{nextStatus}</p><button className="btn-secondary" onClick={() => { nextRequest.current?.abort(); nextRequest.current = null; setNextStatus('Autoplay stopped.'); }}>Cancel next movie</button></div>}
         {source && !error && mediaState === 'connecting' && <div className="player-connecting" role="status"><Artwork src={content.backdrop_url} title={title} kind="backdrop" /><p>Connecting to media. Playback has not started.</p></div>}
         {error && <div role="alert" className="player-error-panel">
-          <h3>Playback stopped</h3><p>{error}</p><div className="player-error-actions"><button className="btn-primary" onClick={retry}>Retry sources</button>{resolution.sources.length > 1 && <button className="btn-secondary" onClick={() => selectSource((selected + 1) % resolution.sources.length)}>Try another source</button>}{onOpenProviders && <button className="btn-secondary" onClick={onOpenProviders}>Browse providers</button>}</div>
+          <h3>Playback stopped</h3><p>{error}</p><div className="player-error-actions"><button className="btn-primary" onClick={retry}>Retry sources</button>{resolution.sources.length > 1 && <button className="btn-secondary" onClick={() => selectSource((selected + 1) % resolution.sources.length)}>Try another source</button>}{onOpenSources && <button className="btn-secondary" onClick={onOpenSources}>Browse sources</button>}</div>
         </div>}
       </div>
     </div>

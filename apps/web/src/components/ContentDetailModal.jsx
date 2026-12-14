@@ -5,6 +5,7 @@ import { api } from '../services/api';
 import { useDialog } from '../hooks/useDialog';
 import Artwork from './Artwork';
 import { titleArtworkUrl } from '../services/artwork';
+import { DEMO_MODE } from '../demo/demoMode';
 
 export default function ContentDetailModal({
   item,
@@ -12,7 +13,7 @@ export default function ContentDetailModal({
   currentCountry,
   onCountryChange,
   onPlay,
-  onOpenProviders,
+  onOpenSources,
   onToggleWatchlist,
   isWatchlisted,
   onSelectSimilar,
@@ -28,7 +29,7 @@ export default function ContentDetailModal({
     let active = true;
     const imdbId = item.imdb_id || (item.id?.startsWith('tt') ? item.id : null);
     if (imdbId) {
-      api.getVegaMetadata(item.type || 'movie', imdbId).then(meta => {
+      api.getEnrichedMetadata(item.type || 'movie', imdbId).then(meta => {
         if (active && meta) {
           setEnrichedMeta(meta);
         }
@@ -113,6 +114,9 @@ export default function ContentDetailModal({
             </span>}
             <span className="badge badge-dim">{item.year || item.first_air_date?.slice(0, 4)}</span>
             <span className="badge badge-dim">{item.runtime || (isSeries ? `${seasons.length} Seasons` : 'Runtime unavailable')}</span>
+            {item.open_film && (
+              <span className="badge open-film-badge">▶ Open film · public domain</span>
+            )}
             {item.authorized_playback && (
               <span className="badge badge-dim">
                 <ShieldCheck size={12} /> Source availability checked on play
@@ -176,11 +180,11 @@ export default function ContentDetailModal({
             <div className="detail-actions-row">
               <button
                 className="btn-primary"
-                disabled={isSeries && !seasons.length}
+                disabled={(isSeries && !seasons.length) || (DEMO_MODE && !isSeries && !item.open_film)}
                 onClick={() => isSeries ? chooseEpisode() : onPlay(playbackItem)}
               >
                 <Play size={18} fill="#ffffff" />
-                <span>{isSeries ? 'Choose an episode' : 'Find playback source'}</span>
+                <span>{isSeries ? 'Choose an episode' : item.open_film ? 'Watch open film' : DEMO_MODE ? 'Source unavailable in demo' : 'Find playback source'}</span>
               </button>
 
               <button
@@ -266,7 +270,11 @@ export default function ContentDetailModal({
                     );
                   })
                 ) : (
-                  <p className="no-avail-msg">No verified service availability for this region.</p>
+                  <p className="no-avail-msg">{item.open_film
+                    ? 'Open film: streams free from Internet Archive (public domain). Hit Watch open film.'
+                    : DEMO_MODE
+                      ? 'Demo catalog snapshot — no verified service availability, and playback is open-film only.'
+                      : 'No verified service availability for this region.'}</p>
                 )}
               </div>
 
@@ -303,8 +311,8 @@ export default function ContentDetailModal({
 
             {/* Seasons & Episodes for TV Series */}
             {isSeries && !seasons.length && <div role="status" className="detail-section">
-              <p>No episodes have been supplied for this series. Browse a provider to choose a title and episode.</p>
-              {onOpenProviders && <button className="btn-secondary" onClick={onOpenProviders}>Browse providers</button>}
+              <p>No episodes have been supplied for this series.</p>
+              {onOpenSources && !DEMO_MODE && <button className="btn-secondary" onClick={onOpenSources}>Browse sources</button>}
             </div>}
             {isSeries && seasons.length > 0 && (
               <div ref={episodesRef} tabIndex={-1} className="detail-section seasons-section" role="region" aria-label="Choose an episode">
